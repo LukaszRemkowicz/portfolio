@@ -575,11 +575,14 @@ msgstr "Timelapse"
 
 #: astrophotography/models.py
 msgid ""
-"Optional MP4 or WebM loop, shown instead of the image in detail view. Max 100 "
-"MB; upload a ready, web-sized file (e.g. 1080p H.264)."
+"MP4 (H.264) or WebM, max 100 MB, best exported at about 1080p. Plays instead "
+"of the image; the cover is made from the first frame."
 msgstr ""
-"Opcjonalna pętla MP4 lub WebM, pokazywana zamiast zdjęcia w widoku "
-"szczegółów. Maks. 100 MB; wgraj gotowy plik do sieci (np. 1080p H.264)."
+"MP4 (H.264) lub WebM, maks. 100 MB, najlepiej wyeksportowany w ok. 1080p. "
+"Odtwarza się zamiast zdjęcia; okładka powstaje z pierwszej klatki."
+
+msgid "Could not create a cover from the video. Use MP4 (H.264) or WebM."
+msgstr "Nie udało się utworzyć okładki z filmu. Użyj MP4 (H.264) lub WebM."
 
 #: astrophotography/models.py:310
 msgid "Astrophotography Image"

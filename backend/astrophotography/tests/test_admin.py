@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from io import BytesIO
 from unittest.mock import MagicMock, patch
@@ -270,6 +271,62 @@ class TestAstroImageAdmin:
         assert response.status_code == 200
         content: str = response.content.decode("utf-8")
         assert image.name in content
+
+    def test_admin_add_page_includes_media_script_and_timelapse_accept(
+        self, admin_client: Client
+    ) -> None:
+        response: HttpResponse = admin_client.get(self.ADD_URL)  # type: ignore[assignment]
+
+        content: str = response.content.decode("utf-8")
+        assert "/static/core/js/astroimage_media_admin.js" in content
+        assert re.search(r'<input[^>]*name="timelapse"[^>]*accept="video/mp4,video/webm"', content)
+
+    def test_admin_add_saves_image_and_timelapse_together(self, admin_client: Client) -> None:
+        data = {
+            "name": "Poster and video",
+            "capture_date": "2024-01-01",
+            "celestial_object": "Landscape",
+            "original_upload": jpeg_field("poster.jpg"),
+            "timelapse": SimpleUploadedFile("clip.mp4", b"\x00\x00fake", "video/mp4"),
+        }
+        response = admin_client.post(self.ADD_URL, data)
+
+        assert response.status_code == 302, getattr(response, "context", None) and (
+            response.context["adminform"].form.errors
+        )
+        image = AstroImage.objects.get(translations__name="Poster and video")
+        assert image.original
+        assert image.timelapse.name.endswith(".mp4")
+
+    def test_admin_timelapse_turns_zoom_off(self, admin_client: Client) -> None:
+        data = {
+            "name": "Zoomed video",
+            "capture_date": "2024-01-01",
+            "celestial_object": "Landscape",
+            "zoom": "on",
+            "original_upload": jpeg_field("poster.jpg"),
+            "timelapse": SimpleUploadedFile("clip.mp4", b"\x00\x00fake", "video/mp4"),
+        }
+        response = admin_client.post(self.ADD_URL, data)
+
+        assert response.status_code == 302
+        assert AstroImage.objects.get(translations__name="Zoomed video").zoom is False
+
+    def test_admin_timelapse_without_cover_reports_on_timelapse_field(
+        self, admin_client: Client
+    ) -> None:
+        data = {
+            "name": "No cover",
+            "capture_date": "2024-01-01",
+            "celestial_object": "Landscape",
+            "timelapse": SimpleUploadedFile("clip.mp4", b"\x00\x00fake", "video/mp4"),
+        }
+        response = admin_client.post(self.ADD_URL, data)
+
+        assert response.status_code == 200
+        errors = response.context["adminform"].form.errors  # type: ignore[attr-defined]
+        assert "original_upload" not in errors
+        assert "timelapse" in errors
 
     def test_admin_add_page_includes_upload_progress_assets(self, admin_client: Client) -> None:
         response: HttpResponse = admin_client.get(self.ADD_URL)  # type: ignore[assignment]

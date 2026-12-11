@@ -283,6 +283,9 @@ class AstroImageAdmin(
     list_display_links = ("get_name",)
     list_filter = ("tags",)
 
+    class Media:
+        js = ("core/js/astroimage_media_admin.js",)
+
     def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
         """Force the final admin changelist queryset to keep newest objects first."""
         return AstroImageChangeList

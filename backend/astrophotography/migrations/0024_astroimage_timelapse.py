@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             name="timelapse",
             field=models.FileField(
                 blank=True,
-                help_text="Optional MP4 or WebM loop, shown instead of the image in detail view. Max 100 MB; upload a ready, web-sized file (e.g. 1080p H.264).",
+                help_text="MP4 (H.264) or WebM, max 100 MB, best exported at about 1080p. Plays instead of the image; the cover is made from the first frame.",
                 upload_to="timelapses/",
                 validators=[
                     django.core.validators.FileExtensionValidator(["mp4", "webm"]),

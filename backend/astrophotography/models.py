@@ -447,8 +447,8 @@ class AstroImage(AutomatedTranslationModelMixin, BaseImage):
         blank=True,
         verbose_name=_("Timelapse"),
         help_text=_(
-            "Optional MP4 or WebM loop, shown instead of the image in detail view. "
-            "Max 100 MB; upload a ready, web-sized file (e.g. 1080p H.264)."
+            "MP4 (H.264) or WebM, max 100 MB, best exported at about 1080p. Plays instead "
+            "of the image; the cover is made from the first frame."
         ),
         validators=[FileExtensionValidator(["mp4", "webm"]), validate_timelapse_size],
     )
