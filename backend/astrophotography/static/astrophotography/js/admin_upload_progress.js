@@ -181,11 +181,6 @@
             requestInFlight = true;
 
             const file = activeFileInput.files[0];
-            const formData = new FormData(form);
-            if (activeSubmitter && activeSubmitter.name && !formData.has(activeSubmitter.name)) {
-                formData.append(activeSubmitter.name, activeSubmitter.value || "");
-            }
-
             submitButtons.forEach(function (button) {
                 button.disabled = true;
             });
@@ -247,7 +242,15 @@
                 setErrorState(ui, "The upload was cancelled.");
             });
 
-            xhr.send(formData);
+            // Read the form only after the other submit handlers have run: the admin's
+            // filtered selects (tags) mark their chosen options in theirs, registered later.
+            setTimeout(function () {
+                const formData = new FormData(form);
+                if (activeSubmitter && activeSubmitter.name && !formData.has(activeSubmitter.name)) {
+                    formData.append(activeSubmitter.name, activeSubmitter.value || "");
+                }
+                xhr.send(formData);
+            }, 0);
         });
     }
 
