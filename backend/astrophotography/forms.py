@@ -6,7 +6,7 @@ from parler.forms import TranslatableModelForm
 
 from django import forms
 from django.conf import settings
-from django.contrib.admin.widgets import FilteredSelectMultiple
+from django.contrib.admin.widgets import AdminFileWidget, FilteredSelectMultiple
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -217,6 +217,7 @@ class AstroImageForm(BaseImageSourceUploadFormMixin, TranslatableModelForm):
         exclude = ("calculated_exposure_hours",)
         widgets = {
             "capture_date": ThemedAdminDateWidget(),
+            "timelapse": AdminFileWidget(attrs={"accept": "video/mp4,video/webm"}),
             "location": ThemedSelect2Widget(),
             "place": ThemedSelect2Widget(
                 tags=True,
@@ -274,6 +275,16 @@ class AstroImageForm(BaseImageSourceUploadFormMixin, TranslatableModelForm):
         if telescope and telescope.exists() and lens and lens.exists():
             raise forms.ValidationError(
                 _("Cannot have both telescope and lens. Please choose one or the other.")
+            )
+        if cleaned_data.get("timelapse"):
+            # A timelapse plays as video; there is nothing to zoom.
+            cleaned_data["zoom"] = False
+        if self.files.get("timelapse") and "original_upload" in self.errors:
+            # The image field is hidden in timelapse mode; its cover comes from the first frame.
+            self.errors.pop("original_upload")
+            self.add_error(
+                "timelapse",
+                _("Could not create a cover from the video. Use MP4 (H.264) or WebM."),
             )
         return self._validate_current_source_exists(cleaned_data)
 

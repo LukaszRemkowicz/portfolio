@@ -22,7 +22,7 @@ import {
   placeJson,
   tagJson,
 } from "./loaders.ts";
-import { loadVariants, variantPayload } from "./media.ts";
+import { loadVariants, publicUrl, variantPayload } from "./media.ts";
 import { envelope, pageLink, pageSize, resolvePage } from "./pagination.ts";
 import { r2 } from "./r2.ts";
 import { signedParams, validateSigned } from "./signing.ts";
@@ -56,13 +56,14 @@ type ImageRow = {
   created_epoch: string;
   zoom: boolean;
   astrobin_url: string;
+  timelapse: string | null;
   place_id: number | null;
 };
 
 const imageCols = () =>
   db()`a.id::text as id, a.slug, a.capture_date::text as capture_date, a.celestial_object,
     extract(epoch from a.created_at)::text as created_epoch, a.zoom, a.astrobin_url,
-    a.place_id::int as place_id`;
+    a.timelapse, a.place_id::int as place_id`;
 
 /** AstroImageQuerySet.for_gallery: joins + where for the query params (duplicates included). */
 export function galleryFilter(url: URL): { joins: Frag[]; where: Frag } {
@@ -192,6 +193,7 @@ async function serializeImages(
       celestial_object: r.celestial_object,
       created_at: drfDateTime(r.created_epoch),
       description: field("description"),
+      timelapse_url: r.timelapse ? publicUrl(ctx.cfg.publicDomain, r.timelapse) : null,
     };
     if (!opts.detail) return { ...base, ...payload };
     const eq = equipment.get(r.id) ?? {};

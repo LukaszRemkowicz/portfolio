@@ -182,6 +182,34 @@ const listQueries = () => ({
   rows: log.filter((q) => q.text.includes("order by a.created_at desc, a.id desc limit")),
 });
 
+Deno.test("gallery: timelapse_url is the public R2 URL, null when empty", async () => {
+  setup();
+  Deno.env.delete("API_MEDIA_BASE_URL");
+  const row = (id: string, timelapse: string) => ({
+    id,
+    slug: `s${id}`,
+    capture_date: "2026-01-01",
+    celestial_object: "Landscape",
+    created_epoch: "1700000000",
+    zoom: false,
+    astrobin_url: "",
+    timelapse,
+    place_id: null,
+  });
+  rowsFor = (t) =>
+    t.includes("count(*)::int as count")
+      ? [{ count: 2 }]
+      : t.includes("order by a.created_at desc, a.id desc limit")
+      ? [row("1", "timelapses/a b.mp4"), row("2", "")]
+      : [];
+  const res = await handler(req("http://h/v1/astroimages/"));
+  const { results } = await res.json();
+  assertEquals(results.map((r: { timelapse_url: string | null }) => r.timelapse_url), [
+    "https://media.lukaszremkowicz.com/timelapses/a%20b.mp4",
+    null,
+  ]);
+});
+
 Deno.test("gallery: numeric page fetches count and rows together; beyond the count is 404", async () => {
   setup();
   rowsFor = (t) => (t.includes("count(*)::int as count") ? [{ count: 3 }] : []);
