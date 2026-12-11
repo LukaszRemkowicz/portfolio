@@ -18,6 +18,7 @@ from django.conf import settings
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateRangeField
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.db.models import Q, QuerySet
 from django.utils import translation
@@ -300,6 +301,14 @@ class AstroImageQuerySet(TranslatableQuerySet):
         return queryset.order_by("-created_at")
 
 
+MAX_TIMELAPSE_BYTES = 100 * 1024 * 1024
+
+
+def validate_timelapse_size(file: Any) -> None:
+    if file.size > MAX_TIMELAPSE_BYTES:
+        raise ValidationError(_("Timelapse file is larger than 100 MB."))
+
+
 class AstroImage(AutomatedTranslationModelMixin, BaseImage):
     """Model for astrophotography images"""
 
@@ -432,6 +441,16 @@ class AstroImage(AutomatedTranslationModelMixin, BaseImage):
         default=False,
         verbose_name=_("Zoom"),
         help_text=_("Allow users to zoom this image in detail mode."),
+    )
+    timelapse = models.FileField(
+        upload_to="timelapses/",
+        blank=True,
+        verbose_name=_("Timelapse"),
+        help_text=_(
+            "MP4 (H.264) or WebM, max 100 MB, best exported at about 1080p. Plays instead "
+            "of the image; the cover is made from the first frame."
+        ),
+        validators=[FileExtensionValidator(["mp4", "webm"]), validate_timelapse_size],
     )
     calculated_exposure_hours = models.FloatField(
         default=0,
