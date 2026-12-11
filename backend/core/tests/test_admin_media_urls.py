@@ -41,7 +41,11 @@ class SafeServeTests(SimpleTestCase):
                 mock_serve.assert_not_called()
 
     def test_allows_publicly_generated_image_variants(self):
-        for path in ("images/thumbnail/example.webp", "images/detail/example.webp"):
+        for path in (
+            "images/thumbnail/example.webp",
+            "images/detail/example.webp",
+            "timelapses/example.mp4",
+        ):
             with self.subTest(path=path):
                 request = self.factory.get(f"/media/{path}", HTTP_HOST=settings.ADMIN_DOMAIN)
                 request.user = AnonymousUser()

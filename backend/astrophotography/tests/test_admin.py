@@ -68,6 +68,16 @@ class TestAstroImageAdmin:
     ADD_URL: str = reverse("admin:astrophotography_astroimage_add")
     CHANGE_URL_NAME: str = "admin:astrophotography_astroimage_change"
 
+    def test_admin_change_form_shows_timelapse_field(self, admin_client: Client) -> None:
+        image: AstroImage = AstroImageFactory()
+
+        url = reverse(self.CHANGE_URL_NAME, args=[image.pk])
+        response: HttpResponse = admin_client.get(url)  # type: ignore[assignment]
+
+        assert response.status_code == 200
+        assert 'name="timelapse"' in response.content.decode("utf-8")
+        assert "multipart/form-data" in response.content.decode("utf-8")
+
     def test_admin_list_displays_name(self, admin_client: Client) -> None:
         """
         Verify that the AstroImage list view in Admin displays the translated name.

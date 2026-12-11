@@ -565,6 +565,22 @@ msgstr "Zoom"
 msgid "Allow users to zoom this image in detail mode."
 msgstr "Pozwól użytkownikom przybliżać to zdjęcie w trybie szczegółowym."
 
+#: astrophotography/models.py
+msgid "Timelapse file is larger than 100 MB."
+msgstr "Plik timelapse jest większy niż 100 MB."
+
+#: astrophotography/models.py
+msgid "Timelapse"
+msgstr "Timelapse"
+
+#: astrophotography/models.py
+msgid ""
+"Optional MP4 or WebM loop, shown instead of the image in detail view. Max 100 "
+"MB; upload a ready, web-sized file (e.g. 1080p H.264)."
+msgstr ""
+"Opcjonalna pętla MP4 lub WebM, pokazywana zamiast zdjęcia w widoku "
+"szczegółów. Maks. 100 MB; wgraj gotowy plik do sieci (np. 1080p H.264)."
+
 #: astrophotography/models.py:310
 msgid "Astrophotography Image"
 msgstr "Zdjęcie Astrofotograficzne"

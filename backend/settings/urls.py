@@ -48,6 +48,7 @@ def safe_serve(request, path, document_root=None, show_indexes=False):
         "thumbnails/",
         "shop/",
         "programming/",
+        "timelapses/",
     )
     blocked_prefixes = ("logs/",)
 

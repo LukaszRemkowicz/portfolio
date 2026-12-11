@@ -568,3 +568,27 @@ class TestImageUpdateLogic:
         form = AstroImageForm(data=data, files=files, instance=image)
 
         assert form.is_valid(), form.errors
+
+
+class TestAstroImageTimelapse:
+    def test_accepts_mp4_and_webm(self) -> None:
+        field = AstroImage._meta.get_field("timelapse")
+        for name in ("loop.mp4", "loop.webm"):
+            field.run_validators(SimpleUploadedFile(name, b"x", content_type="video/mp4"))
+
+    def test_rejects_other_extension(self) -> None:
+        field = AstroImage._meta.get_field("timelapse")
+        with pytest.raises(ValidationError):
+            field.run_validators(SimpleUploadedFile("loop.gif", b"x"))
+
+    def test_rejects_file_over_100_mb(self) -> None:
+        field = AstroImage._meta.get_field("timelapse")
+        big = SimpleUploadedFile("loop.mp4", b"x")
+        big.size = 100 * 1024 * 1024 + 1
+        with pytest.raises(ValidationError):
+            field.run_validators(big)
+
+    def test_routes_to_public_storage(self) -> None:
+        from common.storage import is_private_name
+
+        assert not is_private_name("timelapses/loop.mp4")

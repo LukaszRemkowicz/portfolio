@@ -352,7 +352,7 @@ class AstroImageAdmin(
         (
             _("Media"),
             {
-                "fields": ("original_upload", "thumbnail_variant_preview"),
+                "fields": ("original_upload", "timelapse", "thumbnail_variant_preview"),
             },
         ),
         (
