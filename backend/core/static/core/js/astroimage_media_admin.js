@@ -130,5 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.name === "media_kind_ui") setMode(e.target.value);
   });
 
-  setMode(clear ? "timelapse" : "image");
+  // A saved timelapse, or a rejected one (its error must stay visible), opens in timelapse mode.
+  const videoFailed = !!videoRow.querySelector(".errorlist");
+  setMode(clear || videoFailed ? "timelapse" : "image");
 });

@@ -284,7 +284,8 @@ class AstroImageAdmin(
     list_filter = ("tags",)
 
     class Media:
-        js = ("core/js/astroimage_media_admin.js",)
+        # Versioned URL: admin static files have no hashed names, so browsers keep old copies.
+        js = (f"{settings.STATIC_URL}core/js/astroimage_media_admin.js?v=20261211-2",)
 
     def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
         """Force the final admin changelist queryset to keep newest objects first."""

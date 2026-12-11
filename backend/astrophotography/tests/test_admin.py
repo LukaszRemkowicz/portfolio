@@ -298,6 +298,21 @@ class TestAstroImageAdmin:
         assert image.original
         assert image.timelapse.name.endswith(".mp4")
 
+    def test_admin_add_saves_tags(self, admin_client: Client) -> None:
+        tags = [TagFactory(), TagFactory()]
+        data = {
+            "name": "Tagged on create",
+            "capture_date": "2024-01-01",
+            "celestial_object": "Landscape",
+            "original_upload": jpeg_field("poster.jpg"),
+            "tags": [str(tag.pk) for tag in tags],
+        }
+        response = admin_client.post(self.ADD_URL, data)
+
+        assert response.status_code == 302
+        image = AstroImage.objects.get(translations__name="Tagged on create")
+        assert set(image.tags.all()) == set(tags)
+
     def test_admin_timelapse_turns_zoom_off(self, admin_client: Client) -> None:
         data = {
             "name": "Zoomed video",
